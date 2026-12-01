@@ -29,7 +29,7 @@ function layout(dir) {
     image_sequence_dir: path.join(dir, "seq"),
     image_sequence_first: path.join(dir, "seq", "frame_0001.png"), // 12 frames 640x360
     captions: path.join(dir, "captions.srt"),
-    lut: path.join(dir, "identity.cube"),
+    lut: path.join(dir, "identity_17.cube"), // 17-point identity LUT (Premiere rejects tiny 2-point LUTs)
     markers_csv: path.join(dir, "markers.csv"),
   };
 }
@@ -77,7 +77,13 @@ const RECIPES = {
       o,
       ["1", "00:00:00,500 --> 00:00:02,000", "First caption line", "", "2", "00:00:02,500 --> 00:00:04,000", "Second caption line", "", "3", "00:00:04,500 --> 00:00:05,500", "Third caption line", ""].join("\r\n"),
     ),
-  lut: (o) => fs.writeFileSync(o, ['TITLE "identity"', "LUT_3D_SIZE 2", "0 0 0", "1 0 0", "0 1 0", "1 1 0", "0 0 1", "1 0 1", "0 1 1", "1 1 1", ""].join("\n")),
+  lut: (o) => {
+    // Standard .cube layout: red changes fastest, then green, then blue.
+    const n = 17;
+    const lines = ['TITLE "identity 17"', `LUT_3D_SIZE ${n}`, "DOMAIN_MIN 0.0 0.0 0.0", "DOMAIN_MAX 1.0 1.0 1.0"];
+    for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) lines.push(`${(r / (n - 1)).toFixed(6)} ${(g / (n - 1)).toFixed(6)} ${(b / (n - 1)).toFixed(6)}`);
+    fs.writeFileSync(o, lines.join("\n") + "\n");
+  },
   markers_csv: (o) =>
     fs.writeFileSync(o, ["name,time,duration,comment,type", "Intro,0.5,0,first marker,comment", "Middle,2,1,second marker,chapter", "End,4.5,0,third marker,comment", ""].join("\n")),
 };

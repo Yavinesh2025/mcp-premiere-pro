@@ -4,9 +4,9 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - unreleased
+## [1.0.0] - 2026-12-02
 
-First public release: <!-- TOOLCOUNT --> tools, each one tested against a real Premiere Pro
+First public release: 456 tools, each one tested against a real Premiere Pro
 (26.5.2 on Windows 11) by the live suite.
 
 ### Added

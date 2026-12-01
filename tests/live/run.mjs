@@ -188,15 +188,19 @@ async function main() {
     // This run's own writable copies: specs may relink, overwrite or delete them freely, and
     // Premiere never holds the shared originals open.
     const media = stageMedia(runDir);
-    const opened = await bridge.call(
-      "_test_open",
-      {
-        scratch_root: SCRATCH_ROOT,
-        project_path: path.join(runDir, "pmcp_live_test.prproj"),
-        files: { video_a: media.video_a, video_b: media.video_b, video_c: media.video_c, audio_gaps: media.audio_gaps, music: media.music, still: media.still, still_b: media.still_b },
-      },
-      { timeoutMs: 180000 },
-    );
+    // Every spec gets a FRESH scratch project, so state one spec leaves behind (an item set
+    // offline, extra bins, changed settings) can never make another spec fail.
+    const openProject = (label) =>
+      bridge.call(
+        "_test_open",
+        {
+          scratch_root: SCRATCH_ROOT,
+          project_path: path.join(runDir, `pmcp_live_${label}.prproj`),
+          files: { video_a: media.video_a, video_b: media.video_b, video_c: media.video_c, audio_gaps: media.audio_gaps, music: media.music, still: media.still, still_b: media.still_b },
+        },
+        { timeoutMs: 180000 },
+      );
+    let opened = await openProject(selected.length === 1 ? selected[0].replace(".live.mjs", "") : "first");
     // Earlier runs' projects are closed now, so their folders can go (the newest few are kept).
     pruneRuns(SCRATCH_ROOT, 8, runDir);
 
@@ -222,8 +226,11 @@ async function main() {
     console.log(`Premiere Pro ${appInfo.version} | ${listed.length} tools | ${selected.length} spec file(s)\n`);
 
     let seqCounter = 0;
+    let firstSpec = true;
     for (const file of selected) {
       const specName = file.replace(".live.mjs", "");
+      if (!firstSpec) opened = await openProject(specName);
+      firstSpec = false;
       let current = null; // tool under test in the running t.tool() block
       let currentOk = false;
 

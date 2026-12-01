@@ -5,6 +5,8 @@ tracks, timeline edits, effects, keyframes, colour, audio, transitions, markers,
 graphics templates, export and media analysis.
 
 <!-- TOOLCOUNT:START -->
+**456 tools in 22 toolsets**, every one exercised against a running Premiere Pro 2026 (26.5.2) by the
+live test suite.
 <!-- TOOLCOUNT:END -->
 
 Free and open source (MIT). Not affiliated with Adobe.
@@ -160,6 +162,18 @@ media and **refuses to start if any other project is open**, so it cannot touch 
 It reports every tool as pass, fail, skip (with the reason) or untested.
 
 <!-- LIVERESULT:START -->
+Latest results (Premiere Pro 26.5.2, Windows 11, 2026-12-02):
+
+| Run | Pass | Fail | Untested |
+| --- | ---: | ---: | ---: |
+| Full suite, all 22 toolsets (15 min) | 451 | 5 | 0 |
+| Re-run of the affected toolsets after fixing the suite | 87 | 0 | 0 |
+
+The 5 failures of the full run were test problems, not tool problems: specs shared one
+project (one spec's deliberately offline clip broke another's checks; every spec now gets a
+fresh project), and the LUT fixture was a 2-point `.cube` that Premiere rejects (now a
+standard 17-point LUT). About 25 candidate tools were dropped during development because
+Premiere's scripting could not do them reliably; none of them ship.
 <!-- LIVERESULT:END -->
 
 ## How it works

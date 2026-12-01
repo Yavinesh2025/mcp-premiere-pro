@@ -145,7 +145,8 @@ export default async function (t) {
     const r = await t.call("create_project_backup", { folder, label: "pre test" });
     t.ok(fs.existsSync(r.backup_path), "backup exists");
     t.ok(same(path.dirname(r.backup_path), folder), "in the requested folder");
-    t.ok(/pmcp_live_test_\d{8}-\d{6}_pre-test\.prproj$/.test(r.backup_path), "timestamped name with the label");
+    const stem = path.basename(t.project_path, ".prproj");
+    t.ok(new RegExp(`${stem}_\\d{8}-\\d{6}_pre-test\\.prproj$`).test(r.backup_path), "timestamped name with the label");
     t.eq(r.size_bytes, fs.statSync(t.project_path).size, "same size as the saved project");
     t.ok(fs.readFileSync(r.backup_path).equals(fs.readFileSync(t.project_path)), "byte-identical copy");
     t.ok(r.saved_first === true && same(r.source_path, t.project_path), "saved first");
