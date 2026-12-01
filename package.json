@@ -1,0 +1,80 @@
+{
+  "name": "mcp-premiere-pro",
+  "version": "1.0.0",
+  "description": "MCP server for Adobe Premiere Pro: hundreds of live-tested tools for projects, bins, sequences, tracks, timeline editing, effects, keyframes, colour, audio, transitions, markers, captions, MOGRTs, export and media analysis.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "mcp-premiere-pro": "dist/index.js"
+  },
+  "files": [
+    "dist/",
+    "panel/",
+    "!panel/.debug",
+    "scripts/install-panel.mjs",
+    "scripts/pmcp.mjs",
+    "docs/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "Yavinesh2025",
+  "homepage": "https://github.com/Yavinesh2025/mcp-premiere-pro#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yavinesh2025/mcp-premiere-pro.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Yavinesh2025/mcp-premiere-pro/issues"
+  },
+  "keywords": [
+    "premiere-pro",
+    "premiere",
+    "adobe",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude",
+    "ai-agent",
+    "extendscript",
+    "cep",
+    "video-editing",
+    "automation"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "ci:quick": "node scripts/ci.mjs --quick",
+    "ci": "node scripts/ci.mjs",
+    "install-panel": "node scripts/install-panel.mjs",
+    "test:live": "node tests/live/run.mjs",
+    "pmcp": "node scripts/pmcp.mjs",
+    "docs": "node scripts/gen-docs.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "start": "node dist/index.js",
+    "prepack": "node scripts/build.mjs",
+    "install-panel:dev": "node scripts/install-panel.mjs --dev"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.1.0",
+    "acorn": "^8.15.0",
+    "eslint": "^10.6.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.62.1",
+    "vitest": "^4.1.9"
+  }
+}

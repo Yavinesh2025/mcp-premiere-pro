@@ -1,0 +1,13 @@
+#!/bin/sh
+# Quick CI before every commit: ExtendScript host gates + TypeScript typecheck.
+# Enabled by: git config core.hooksPath .githooks
+# The full pipeline (lint, build, unit tests, docs) is `npm run ci`.
+
+cd "$(dirname "$0")/.." || exit 1
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node was not found on PATH, so the quick CI cannot run." >&2
+  exit 1
+fi
+
+exec node scripts/ci.mjs --quick

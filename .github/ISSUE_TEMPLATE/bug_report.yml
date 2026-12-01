@@ -1,0 +1,79 @@
+name: Bug report
+description: A tool fails, returns the wrong result, or the bridge does not connect.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please remove anything private (file paths, project names) from the output you paste.
+        For a security problem, do **not** open an issue: report it privately at https://github.com/Yavinesh2025/mcp-premiere-pro/security/advisories/new (see SECURITY.md).
+  - type: input
+    id: premiere
+    attributes:
+      label: Premiere Pro version
+      description: Help > About Premiere Pro, for example 26.5.2.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 24H2 / macOS 15.3
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
+      description: Output of `node --version`.
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client
+      placeholder: Claude Code 2.x / Claude Desktop / Cursor / ...
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name
+      placeholder: set_clip_speed
+    validations:
+      required: true
+  - type: textarea
+    id: args
+    attributes:
+      label: Tool arguments
+      description: The JSON arguments the tool was called with.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error or result
+      description: The `{"error": {...}}` JSON the tool returned, or the wrong result.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Bridge status
+      description: Output of `node scripts/pmcp.mjs status` run from the mcp-premiere-pro folder while Premiere is open.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What was open in Premiere (sequence settings, clip types) and what you asked the assistant to do.

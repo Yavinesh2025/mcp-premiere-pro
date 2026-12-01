@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.ci/
+.claude-backups/
+.claude/settings.local.json
+coverage/
+*.log
+.env
+.env.*
+*.local.json
+deploy.config.json
+tests/live/.scratch/
+.DS_Store
+Thumbs.db
+
+# Project memory: holds the owner's local paths and notes, kept out of the public repo.
+CLAUDE.md

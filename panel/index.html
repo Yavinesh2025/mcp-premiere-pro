@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MCP Premiere Pro Bridge</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header>
+      <span id="dot" class="dot dot-wait" aria-hidden="true"></span>
+      <h1>MCP Premiere Pro</h1>
+      <span id="version" class="muted"></span>
+    </header>
+    <p id="status" class="status">Starting bridge…</p>
+    <dl>
+      <dt>Endpoint</dt>
+      <dd id="endpoint">—</dd>
+      <dt>Clients</dt>
+      <dd id="clients">0</dd>
+      <dt>Calls served</dt>
+      <dd id="calls">0</dd>
+      <dt>Last call</dt>
+      <dd id="last">—</dd>
+    </dl>
+    <h2>Activity</h2>
+    <ol id="log"></ol>
+    <script src="panel.js"></script>
+  </body>
+</html>

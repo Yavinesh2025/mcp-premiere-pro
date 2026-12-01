@@ -1,0 +1,109 @@
+:root {
+  color-scheme: dark;
+  --bg: #1e1e1e;
+  --panel: #262626;
+  --line: #3a3a3a;
+  --text: #dcdcdc;
+  --muted: #8c8c8c;
+  --ok: #4bd28f;
+  --wait: #e6b450;
+  --bad: #f0616d;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 12px/1.45 "Segoe UI", "SF Pro Text", system-ui, sans-serif;
+}
+body {
+  padding: 10px 12px;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h1 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+}
+h2 {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+.muted {
+  color: var(--muted);
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.dot-ok {
+  background: var(--ok);
+  box-shadow: 0 0 6px var(--ok);
+}
+.dot-wait {
+  background: var(--wait);
+}
+.dot-bad {
+  background: var(--bad);
+}
+.status {
+  margin: 8px 0 10px;
+  color: var(--muted);
+}
+dl {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 3px 8px;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 46vh;
+  overflow: auto;
+}
+ol li {
+  padding: 2px 0;
+  border-bottom: 1px solid #2c2c2c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: Consolas, Menlo, monospace;
+  font-size: 11px;
+}
+ol li.err {
+  color: var(--bad);
+}
+ol li time {
+  color: var(--muted);
+  margin-right: 6px;
+}

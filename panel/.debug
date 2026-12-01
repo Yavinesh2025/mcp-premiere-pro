@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionList>
+  <Extension Id="com.mcppremierepro.bridge.panel">
+    <HostList>
+      <Host Name="PPRO" Port="8871"/>
+    </HostList>
+  </Extension>
+  <Extension Id="com.mcppremierepro.bridge.background">
+    <HostList>
+      <Host Name="PPRO" Port="8872"/>
+    </HostList>
+  </Extension>
+</ExtensionList>
