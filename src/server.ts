@@ -4,7 +4,7 @@ import { callRefusal, isToolAllowed } from "./policy.js";
 import { loadToolDefs, RawResult, type ToolContext, type ToolDef } from "./registry.js";
 
 export const SERVER_NAME = "mcp-premiere-pro";
-export const SERVER_VERSION = "1.0.0";
+export const SERVER_VERSION = "1.0.1";
 
 const INSTRUCTIONS = [
   "Controls a running Adobe Premiere Pro through a bridge panel.",

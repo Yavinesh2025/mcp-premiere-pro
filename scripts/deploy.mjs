@@ -10,7 +10,8 @@
 //   4. a person at an interactive terminal types exactly DEPLOY
 // There is deliberately no --yes flag and no environment override.
 //
-// Then: git tag deploy-YYYYMMDD-HHMMSS (UTC), git push origin HEAD, git push origin <tag>.
+// Then: git tag deploy-YYYYMMDD-HHMMSS (UTC), git push origin HEAD:<the branch it tracks on origin,
+// else the same name>, git push origin <tag>.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -109,6 +110,11 @@ async function main() {
   if (!remote.ok || !remote.out) {
     stop('there is no git remote named "origin". Add one first: git remote add origin <url>');
   }
+  // Push to the branch this one tracks on origin (here the local "release" tracks origin/main).
+  // A bare `git push origin HEAD` would create a same-named branch on GitHub instead.
+  const upstream = git(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]);
+  const target = upstream.ok && upstream.out.startsWith("origin/") ? upstream.out.slice("origin/".length) : branch.out;
+  const refspec = `HEAD:refs/heads/${target}`;
 
   // ---- gate 4: a person approves -----------------------------------------------------
   if (!process.stdin.isTTY) {
@@ -123,13 +129,13 @@ async function main() {
 
   console.log("About to release:");
   console.log(`  commit   ${head.out}  ${subject}`);
-  console.log(`  branch   ${branch.out}`);
+  console.log(`  branch   ${branch.out} -> origin/${target}`);
   console.log(`  remote   origin  ${remote.out}`);
   console.log(`  CI       passed ${pass.time} (${pass.tools} tools)`);
   console.log(`  previous ${previous || "none (first tagged deploy)"}`);
   console.log("This will run:");
   console.log(`  git tag ${tag}`);
-  console.log("  git push origin HEAD");
+  console.log(`  git push origin ${refspec}`);
   console.log(`  git push origin ${tag}`);
 
   const answer = await ask("\nType DEPLOY to release, anything else to cancel: ");
@@ -150,11 +156,11 @@ async function main() {
   const tagged = git(["tag", tag, head.out]);
   if (!tagged.ok) stop(`git tag failed:\n  ${tagged.err}`);
 
-  console.log("== git push origin HEAD");
-  if (!git(["push", "origin", "HEAD"], { inherit: true }).ok) {
+  console.log(`== git push origin ${refspec}`);
+  if (!git(["push", "origin", refspec], { inherit: true }).ok) {
     // Nothing was released, so the tag must not claim otherwise.
     const removed = git(["tag", "-d", tag]);
-    stop(`git push origin HEAD failed. Nothing was released${removed.ok ? `; the local tag ${tag} was removed again` : `; remove the local tag yourself: git tag -d ${tag}`}.`);
+    stop(`git push origin ${refspec} failed. Nothing was released${removed.ok ? `; the local tag ${tag} was removed again` : `; remove the local tag yourself: git tag -d ${tag}`}.`);
   }
 
   console.log(`== git push origin ${tag}`);
@@ -164,7 +170,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`\ndeploy: released ${head.out.slice(0, 12)} as ${tag} to origin (${branch.out}).`);
+  console.log(`\ndeploy: released ${head.out.slice(0, 12)} as ${tag} to origin/${target}.`);
   printRollback(tag, previous);
 }
 

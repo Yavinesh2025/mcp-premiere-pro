@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-10
+
+Packaging release. The 456 tools are the same ones that were tested live for 1.0.0.
+
+### Added
+
+- Published on npm as [`mcp-premiere-pro`](https://www.npmjs.com/package/mcp-premiere-pro):
+  `npx -y mcp-premiere-pro@1.0.1` runs the server and
+  `npx -y mcp-premiere-pro@1.0.1 install-panel` installs the bridge panel. No clone or build needed.
+- Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.Yavinesh2025%2Fmcp-premiere-pro)
+  as `io.github.Yavinesh2025/mcp-premiere-pro` (`server.json`, `mcpName` in `package.json`).
+- `npm run publish:npm` and `npm run publish:registry`: release scripts that require a typed
+  confirmation and refuse to run unless the full CI passed for the exact commit on GitHub.
+
+### Changed
+
+- README: install from npm, setup for Claude Code, Codex CLI, Claude Desktop and Cursor, and the
+  number of tools in each toolset.
+
 ## [1.0.0] - 2026-12-02
 
 First public release: 456 tools, each one tested against a real Premiere Pro
@@ -49,4 +68,5 @@ First public release: 456 tools, each one tested against a real Premiere Pro
   any other project is open; unit tests, ES3 gates for the host library, and GitHub Actions CI on
   Windows, macOS and Linux.
 
+[1.0.1]: https://github.com/Yavinesh2025/mcp-premiere-pro/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Yavinesh2025/mcp-premiere-pro/releases/tag/v1.0.0

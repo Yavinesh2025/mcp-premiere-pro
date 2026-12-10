@@ -1,15 +1,32 @@
-# mcp-premiere-pro
+# mcp-premiere-pro — Adobe Premiere Pro MCP server
 
-An MCP server that lets an AI assistant edit in Adobe Premiere Pro: projects, bins, sequences,
-tracks, timeline edits, effects, keyframes, colour, audio, transitions, markers, captions, motion
-graphics templates, export and media analysis.
+Edit video in your local copy of **Adobe Premiere Pro** with Claude, Codex, Cursor or any other
+Model Context Protocol (MCP) client. Ask it to build a rough cut, trim and razor clips, apply
+effects and Lumetri Color, mix audio, add captions and markers, and export for YouTube, Instagram
+or TikTok. `capture_frame` returns the program monitor frame as an image, so the assistant can
+check its own work.
 
 <!-- TOOLCOUNT:START -->
 **456 tools in 22 toolsets**, every one exercised against a running Premiere Pro 2026 (26.5.2) by the
 live test suite.
 <!-- TOOLCOUNT:END -->
 
+[Install](#install) · [Example prompts](#example-prompts) · [Tool reference](https://github.com/Yavinesh2025/mcp-premiere-pro/blob/main/docs/TOOLS.md) · [npm package](https://www.npmjs.com/package/mcp-premiere-pro) · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.Yavinesh2025%2Fmcp-premiere-pro)
+
 Free and open source (MIT). Not affiliated with Adobe.
+
+| Area | Toolsets (tools) | Highlights |
+| --- | --- | --- |
+| Connection & scripting | `app` 7, `application` 11 | ping, tool search, workspaces, preferences, sequence presets, time conversion, run your own ExtendScript |
+| Project & media | `project` 32, `items` 23, `footage` 35 | open, save, import, undo/redo, bins, subclips, interpretation, proxies, metadata and XMP, labels, source-clip markers |
+| Sequences & tracks | `sequences` 35, `tracks` 20, `navigation` 19 | create, duplicate, settings, auto reframe, scene edit detection, FCP XML, tracks, playhead, edit points, Source Monitor |
+| Timeline editing | `timeline` 34, `clips` 31 | insert, overwrite, append, trim, razor, ripple delete, slip, slide, roll, lift/extract, gaps, speed, reverse, linking, match frame |
+| Effects & motion | `effects` 34, `motion` 22 | any effect by name, parameters and keyframes, blur, tint, mosaic, position, scale, rotation, crop, blend modes, fades, Ken Burns |
+| Colour, audio & transitions | `color` 20, `audio` 17, `transitions` 14 | Lumetri Color, LUTs and looks, colour management, volume, pan, fades, ducking, video and audio transitions |
+| Markers & graphics | `markers` 24, `graphics` 18 | sequence markers, CSV/JSON import and export, YouTube chapters, MOGRT templates and their text, captions, SRT |
+| Export & delivery | `export` 16, `delivery` 5 | frames returned as images, media export, Adobe Media Encoder queue, one-call YouTube/Instagram/TikTok exports with checks |
+| Media analysis (ffmpeg) | `analysis` 27 | works without Premiere: probe, silence, scene changes, black and freeze frames, loudness, beats, waveforms, proxies |
+| Workflows & audits | `assembly` 6, `review` 6 | rough cut, slideshow, remove silences, cut to beats, social versions; sequence audits, delivery-spec checks, project reports |
 
 ## What makes it different
 
@@ -39,28 +56,33 @@ Free and open source (MIT). Not affiliated with Adobe.
 
 ## Install
 
+**1. Install the bridge panel into Premiere Pro (once)** from the
+[npm package](https://www.npmjs.com/package/mcp-premiere-pro):
+
 ```bash
-git clone https://github.com/Yavinesh2025/mcp-premiere-pro.git
-cd mcp-premiere-pro
-npm install
-npm run build
-npm run install-panel
+npx -y mcp-premiere-pro@1.0.1 install-panel
 ```
 
-`install-panel` copies the bridge panel into your user CEP extensions folder. Because the panel is
-not signed, it also turns on CEP's `PlayerDebugMode` setting (only where it is not on already),
-which lets Premiere load unsigned extensions. Then **quit and reopen Premiere Pro**. The bridge
-starts with the app; its status panel is under **Window > Extensions > MCP Premiere Pro Bridge**.
+This copies the panel into your user CEP extensions folder. Because the panel is not signed, it
+also turns on CEP's `PlayerDebugMode` setting (only where it is not on already), which lets
+Premiere load unsigned extensions. Then **quit and reopen Premiere Pro**. The bridge starts with
+the app; its status panel is under **Window > Extensions > MCP Premiere Pro Bridge**.
 
-Check the connection from a terminal: `node scripts/pmcp.mjs status`.
-To remove the panel: `npm run install-panel -- --uninstall`.
+Check the connection from a terminal with `npx -y mcp-premiere-pro@1.0.1 status`. To remove the
+panel, run `npx -y mcp-premiere-pro@1.0.1 uninstall-panel`.
 
-### Connect your MCP client
+**2. Add the server to your MCP client.**
 
 Claude Code:
 
 ```bash
-claude mcp add premiere-pro -- node /absolute/path/to/mcp-premiere-pro/dist/index.js
+claude mcp add premiere-pro -- npx -y mcp-premiere-pro@1.0.1
+```
+
+Codex CLI:
+
+```bash
+codex mcp add premiere-pro -- npx -y mcp-premiere-pro@1.0.1
 ```
 
 Claude Desktop, Cursor and other clients that use a JSON config:
@@ -69,16 +91,34 @@ Claude Desktop, Cursor and other clients that use a JSON config:
 {
   "mcpServers": {
     "premiere-pro": {
-      "command": "node",
-      "args": ["/absolute/path/to/mcp-premiere-pro/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "mcp-premiere-pro@1.0.1"]
     }
   }
 }
 ```
 
+If a client on Windows cannot start `npx`, use `"command": "cmd"` with
+`"args": ["/c", "npx", "-y", "mcp-premiere-pro@1.0.1"]`.
+
 Ask the assistant to run `ping`. If it answers with your Premiere version, you are connected.
 
-## Using it
+The [latest GitHub release](https://github.com/Yavinesh2025/mcp-premiere-pro/releases/latest) has
+the same package attached as a `.tgz` file: to install from GitHub instead of npm, use that file's
+URL in place of `mcp-premiere-pro@1.0.1`.
+
+### From source
+
+```bash
+git clone https://github.com/Yavinesh2025/mcp-premiere-pro.git
+cd mcp-premiere-pro
+npm ci
+npm run build
+npm run install-panel
+claude mcp add premiere-pro -- node /absolute/path/to/mcp-premiere-pro/dist/index.js
+```
+
+## Example prompts
 
 Some things to ask for once a project is open:
 
@@ -87,6 +127,7 @@ Some things to ask for once a project is open:
 - "Cut the silences out of the clip on A1."
 - "Add a marker at every cut on V1 and export them as YouTube chapters."
 - "Scale the clip on V2 to 40 %, put it in the top-right corner and fade it in over half a second."
+- "Export a vertical 9:16 version for TikTok and check it against the platform's specs."
 - "Show me the frame at 12 seconds."
 
 Conventions the tools share:
@@ -98,20 +139,10 @@ Conventions the tools share:
 | Project item | `item_id` (stable), `item_path` (`"Bin/Sub/Name"`) or `item_name` |
 | Time | seconds, unless a parameter name says frames, ticks or timecode |
 
-The full list of tools is in [docs/TOOLS.md](docs/TOOLS.md). Inside a session, `find_tools`
-searches the catalogue by keyword and `list_toolsets` shows the groups.
-
-| Toolset | What it covers |
-| --- | --- |
-| `app`, `application` | connection, tool search, workspaces, preferences, sequence presets, time conversion, scripting escape hatch |
-| `project`, `items`, `footage` | open/save/import, undo/redo, bins and the Project panel tree, subclips, media properties, interpretation, proxies, metadata, XMP, labels, source-clip markers |
-| `sequences`, `tracks`, `navigation` | create/duplicate/settings, the full timeline structure, in/out, auto reframe, scene edit detection, tracks, playhead, edit points, Source Monitor |
-| `timeline`, `clips` | insert/overwrite/append, move, trim, split, razor, slip/slide/roll, lift/extract, gaps, selection, enable, speed, reverse, linking, match frame |
-| `effects`, `motion`, `color`, `audio`, `transitions` | any effect and its keyframes, position/scale/rotation/opacity/crop/blend modes/fades/Ken Burns, Lumetri grading and colour management, volume/pan/fades/ducking/track effects, video and audio transitions |
-| `markers`, `graphics` | sequence markers, CSV/JSON/YouTube-chapter import and export, MOGRT templates and their text, caption tracks, SRT tools |
-| `export`, `delivery` | `capture_frame` (the assistant sees the frame), frame and media export, Media Encoder, one-call exports for YouTube/Instagram/TikTok/... with checks |
-| `analysis` | ffmpeg on media files, no Premiere needed: probe, silence, scenes, black/freeze frames, loudness, beats, waveforms, proxies, conversions |
-| `assembly`, `review` | one-call workflows: rough cut, slideshow, remove silences, cut to beats, scene markers, social versions; sequence audits, delivery-spec checks, project reports, media lists, edit statistics |
+The full list of tools and their arguments is in
+[docs/TOOLS.md](https://github.com/Yavinesh2025/mcp-premiere-pro/blob/main/docs/TOOLS.md).
+Inside a session, `find_tools` searches the catalogue by keyword and `list_toolsets` shows the
+groups.
 
 ## Configuration
 
@@ -142,13 +173,28 @@ Under `PMCP_NO_DESTRUCTIVE=1`, calls that pass `overwrite: true` are also refuse
 
 | Symptom | What to do |
 | --- | --- |
-| `NOT_RUNNING` | Premiere is closed, or the panel is not loaded. Run `npm run install-panel`, restart Premiere, and look for **Window > Extensions > MCP Premiere Pro Bridge**. |
-| The panel is missing from the Extensions menu | CEP debug mode is off or Premiere was not restarted. Run `npm run install-panel` again and restart Premiere. |
+| `NOT_RUNNING` | Premiere is closed, or the panel is not loaded. Run `npx -y mcp-premiere-pro@1.0.1 install-panel`, restart Premiere, and look for **Window > Extensions > MCP Premiere Pro Bridge**. |
+| The panel is missing from the Extensions menu | CEP debug mode is off or Premiere was not restarted. Run the `install-panel` command again and restart Premiere. |
 | `TIMEOUT` | A modal dialog is open in Premiere and is blocking scripts. Close it and retry. |
 | `NO_PROJECT` / `NO_SEQUENCE` | Open a project, or open a sequence in the timeline. |
 | A tool says `NOT_FOUND` for a clip index | Indices shift after edits. Read the sequence again, or use `clip_id`. |
 
-`node scripts/pmcp.mjs status` checks the bridge from a terminal without any MCP client.
+`npx -y mcp-premiere-pro@1.0.1 status` checks the bridge from a terminal without any MCP client.
+
+## FAQ
+
+**Can AI edit video in Premiere Pro?** Yes, through this server. An MCP client such as Claude,
+Codex or Cursor calls its tools, and the tools drive Premiere Pro's own scripting engine, so the
+edits are real Premiere edits that you can inspect, adjust and undo.
+
+**Does it need an Adobe API key, a cloud service or an internet connection?** No. The server runs
+on your computer and talks only to the Premiere Pro that is open on it.
+
+**Which Premiere Pro versions work?** Versions with CEP and ExtendScript support (2022 / 22.0 and
+later). The live tests run on Premiere Pro 2026 (26.5.2).
+
+**Which AI assistants work?** Any MCP client that can start a local stdio server, for example
+Claude Desktop, Claude Code, Codex CLI, Cursor or VS Code.
 
 ## Testing
 
@@ -182,11 +228,15 @@ Premiere's scripting could not do them reliably; none of them ship.
 MCP client ──stdio──▶ Node server ──named pipe──▶ CEP panel ──evalScript──▶ ExtendScript + QE DOM
 ```
 
-Details and the reasons behind each choice are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-To add a tool, read [docs/CONTRIBUTING-TOOLS.md](docs/CONTRIBUTING-TOOLS.md): a tool is a
-definition in `src/tools/`, a function in `host/` and a live test, and nothing else needs wiring.
-[docs/API-REFLECTION.md](docs/API-REFLECTION.md) lists every scripting property and method that
-exists in Premiere Pro 26.5.2, including the undocumented QE DOM.
+Details and the reasons behind each choice are in
+[docs/ARCHITECTURE.md](https://github.com/Yavinesh2025/mcp-premiere-pro/blob/main/docs/ARCHITECTURE.md).
+To add a tool, read
+[docs/CONTRIBUTING-TOOLS.md](https://github.com/Yavinesh2025/mcp-premiere-pro/blob/main/docs/CONTRIBUTING-TOOLS.md):
+a tool is a definition in `src/tools/`, a function in `host/` and a live test, and nothing else
+needs wiring.
+[docs/API-REFLECTION.md](https://github.com/Yavinesh2025/mcp-premiere-pro/blob/main/docs/API-REFLECTION.md)
+lists every scripting property and method that exists in Premiere Pro 26.5.2, including the
+undocumented QE DOM.
 
 ## Limitations
 
@@ -207,4 +257,6 @@ exists in Premiere Pro 26.5.2, including the undocumented QE DOM.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). Adobe, Premiere and Premiere Pro are trademarks of Adobe Inc.
+MIT. See [LICENSE](https://github.com/Yavinesh2025/mcp-premiere-pro/blob/main/LICENSE). Adobe,
+Premiere and Premiere Pro are trademarks of Adobe Inc. This project is not affiliated with or
+endorsed by Adobe.

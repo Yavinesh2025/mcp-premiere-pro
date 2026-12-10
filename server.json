@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Yavinesh2025/mcp-premiere-pro",
+  "title": "MCP Premiere Pro for Adobe Premiere Pro",
+  "description": "Edit timelines, effects, color, audio and exports in Adobe Premiere Pro with 456 live-tested tools.",
+  "repository": {
+    "url": "https://github.com/Yavinesh2025/mcp-premiere-pro",
+    "source": "github",
+    "id": "1479615231"
+  },
+  "version": "1.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "mcp-premiere-pro",
+      "version": "1.0.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

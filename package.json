@@ -1,7 +1,8 @@
 {
   "name": "mcp-premiere-pro",
-  "version": "1.0.0",
-  "description": "MCP server for Adobe Premiere Pro: hundreds of live-tested tools for projects, bins, sequences, tracks, timeline editing, effects, keyframes, colour, audio, transitions, markers, captions, MOGRTs, export and media analysis.",
+  "version": "1.0.1",
+  "mcpName": "io.github.Yavinesh2025/mcp-premiere-pro",
+  "description": "MCP server for Adobe Premiere Pro with 456 live-tested tools to edit timelines, apply effects and Lumetri Color, mix audio, add captions, export video and preview frames.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -14,6 +15,7 @@
     "scripts/install-panel.mjs",
     "scripts/pmcp.mjs",
     "docs/",
+    "server.json",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -29,17 +31,26 @@
     "url": "https://github.com/Yavinesh2025/mcp-premiere-pro/issues"
   },
   "keywords": [
-    "premiere-pro",
-    "premiere",
-    "adobe",
     "mcp",
     "mcp-server",
     "model-context-protocol",
-    "claude",
-    "ai-agent",
+    "premiere-pro",
+    "adobe-premiere-pro",
+    "premiere",
+    "adobe-premiere",
+    "adobe",
+    "video-editing",
+    "ai-video-editing",
+    "video-automation",
+    "post-production",
     "extendscript",
     "cep",
-    "video-editing",
+    "ffmpeg",
+    "claude",
+    "claude-code",
+    "codex",
+    "cursor",
+    "ai-agent",
     "automation"
   ],
   "engines": {
@@ -60,8 +71,11 @@
     "pmcp": "node scripts/pmcp.mjs",
     "docs": "node scripts/gen-docs.mjs",
     "deploy": "node scripts/deploy.mjs",
+    "publish:npm": "node scripts/publish-npm.mjs",
+    "publish:registry": "node scripts/publish-registry.mjs",
     "start": "node dist/index.js",
     "prepack": "node scripts/build.mjs",
+    "prepublishOnly": "node scripts/ci.mjs",
     "install-panel:dev": "node scripts/install-panel.mjs --dev"
   },
   "dependencies": {
