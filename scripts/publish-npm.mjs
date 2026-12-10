@@ -20,7 +20,10 @@
 //
 // Then: npm publish with the terminal attached (npm's one-time password or browser login reaches
 // the person, and prepublishOnly re-runs the full CI), git tag -a v<version> unless the tag
-// exists, and git push origin v<version>. Next step: npm run publish:registry.
+// exists, git push origin v<version>, and the GitHub release v<version> (gh) with the package
+// attached: npm pack is reproducible, so the tagged commit is packed again and attached only if
+// its integrity equals what npm serves. Notes = description + the CHANGELOG.md section + install
+// lines. Next step: npm run publish:registry.
 //
 // A bad release is fixed by publishing a new version and deprecating the bad one:
 //   npm deprecate <name>@<version> "<why>"
@@ -111,6 +114,82 @@ function serverJsonProblem(pkg) {
   if (!entry) return `server.json has no packages[] entry with registryType "npm" and identifier ${JSON.stringify(pkg.name)}`;
   if (entry.version !== pkg.version) return `the npm entry in server.json packages[] has version ${JSON.stringify(entry.version)} but package.json "version" is ${JSON.stringify(pkg.version)}`;
   return null;
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The GitHub release notes: description, this version's CHANGELOG.md section, install lines. */
+function releaseNotes(pkg, tag, slug, integrity) {
+  const changelog = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8").replace(/\r\n/g, "\n");
+  const heading = new RegExp(`^## \\[${pkg.version.replace(/[.+]/g, "\\$&")}\\][^\n]*\n`, "m").exec(changelog);
+  let section = "";
+  if (heading) {
+    const body = changelog.slice(heading.index + heading[0].length);
+    const next = body.search(/^## \[|^\[[^\]]+\]: /m);
+    section = (next >= 0 ? body.slice(0, next) : body).trim();
+  }
+  const spec = `${pkg.name}@${pkg.version}`;
+  return [
+    pkg.description,
+    "",
+    section,
+    "",
+    "### Install",
+    "",
+    "With Node.js 20 or later, install the bridge panel once, then quit and reopen Premiere Pro:",
+    "",
+    "```sh",
+    `npx -y ${spec} install-panel`,
+    "```",
+    "",
+    "Then add the server to your MCP client, for example Claude Code:",
+    "",
+    "```sh",
+    `claude mcp add premiere-pro -- npx -y ${spec}`,
+    "```",
+    "",
+    `[npm](https://www.npmjs.com/package/${pkg.name}) · [official MCP Registry](https://registry.modelcontextprotocol.io/?q=${encodeURIComponent(pkg.mcpName)}) (\`${pkg.mcpName}\`) · [setup guide](https://github.com/${slug}/tree/${tag}#install) · [tool reference](https://github.com/${slug}/blob/${tag}/docs/TOOLS.md)`,
+    "",
+    `The attached \`${pkg.name}-${pkg.version}.tgz\` is the file npm serves for ${spec} (integrity \`${integrity}\`).`,
+    "",
+  ].join("\n");
+}
+
+/**
+ * The GitHub release for `tag` with the npm tarball attached. npm pack is reproducible, so the
+ * tagged commit is packed again; the file is attached only when its integrity equals npm's.
+ */
+async function githubRelease(pkg, tag, slug) {
+  const gh = (args) => {
+    const res = spawnSync("gh", args, { cwd: root, encoding: "utf8" });
+    return { ok: !res.error && res.status === 0, out: (res.stdout || "").trim(), err: res.error ? res.error.message : (res.stderr || "").trim() };
+  };
+  if (gh(["release", "view", tag, "-R", slug]).ok) return { ok: true, note: "already existed; left as it is" };
+  const dest = ".ci/release"; // gitignored, and only characters npm() accepts
+  fs.rmSync(path.join(root, dest), { recursive: true, force: true });
+  const packed = npm(["pack", "--json", "--pack-destination", dest]);
+  if (!packed.ok) return { ok: false, why: `npm pack failed (${npmReason(packed)})` };
+  let info;
+  try {
+    info = JSON.parse(packed.out.slice(packed.out.search(/^\[/m)))[0]; // prepack's build log comes first
+  } catch {
+    return { ok: false, why: "could not read the output of npm pack --json" };
+  }
+  // The registry can take a moment to show a new version.
+  let served = "";
+  for (let attempt = 0; attempt < 12 && !served; attempt++) {
+    if (attempt) await sleep(5000);
+    const view = npm(["view", `${pkg.name}@${pkg.version}`, "dist.integrity"]);
+    if (view.ok) served = view.out;
+  }
+  if (served !== info.integrity) {
+    return { ok: false, why: `the repacked file (${info.integrity}) is not the one npm serves (${served || "not visible yet"}), so it was not attached` };
+  }
+  const notesFile = path.join(root, dest, "notes.md");
+  fs.writeFileSync(notesFile, releaseNotes(pkg, tag, slug, info.integrity));
+  const created = gh(["release", "create", tag, path.join(root, dest, info.filename), "-R", slug, "--verify-tag", "--title", `${pkg.name} ${tag} for Adobe Premiere Pro`, "--notes-file", notesFile]);
+  if (!created.ok) return { ok: false, why: `gh release create failed (${created.err.split(/\r?\n/)[0] || "no output"})` };
+  return { ok: true, note: created.out };
 }
 
 /** One line about the latest live run, for the person approving. Never a gate. */
@@ -251,6 +330,7 @@ async function main() {
   console.log("  npm publish   (prepublishOnly re-runs the full CI; npm may ask for a one-time password or a browser login)");
   if (!localTagCommit && !remoteTagCommit) console.log(`  git tag -a ${tag} -m "${tagMessage}"`);
   console.log(remoteTagCommit ? `  (tag ${tag} is already on GitHub at this commit)` : `  git push origin ${tag}`);
+  console.log(`  gh release create ${tag}   (the same tarball npm serves, checked by integrity; notes from CHANGELOG.md)`);
 
   const answer = await ask(`\nType PUBLISH to publish ${spec} to npm, anything else to cancel: `);
   if (answer !== "PUBLISH") {
@@ -292,9 +372,23 @@ async function main() {
 
   // The same derivation as tests/unit/release-metadata.test.ts: package.json repository.url.
   const github = /^(?:git\+)?https:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?$/.exec(String(pkg.repository?.url ?? ""));
+  const slug = github ? `${github[1]}/${github[2]}` : null;
+  if (!incomplete && slug) {
+    console.log(`== GitHub release ${tag}`);
+    const release = await githubRelease(pkg, tag, slug);
+    if (!release.ok) {
+      console.error(
+        `\npublish:npm: ${spec} IS on npm and tagged, but the GitHub release was not created: ${release.why}.\n` +
+          `  Create it yourself: npm pack --pack-destination .ci/release, then gh release create ${tag} .ci/release/${pkg.name}-${pkg.version}.tgz --verify-tag`,
+      );
+      incomplete = true;
+    } else if (release.note) {
+      console.log(`  ${release.note}`);
+    }
+  }
   console.log(`\npublish:npm: published ${spec} from ${head.out.slice(0, 12)} (tag ${tag}).`);
   console.log(`  npm      https://www.npmjs.com/package/${pkg.name}`);
-  if (github) console.log(`  GitHub   https://github.com/${github[1]}/${github[2]}/releases/tag/${tag}${incomplete ? "   (once the tag is pushed)" : ""}`);
+  if (slug) console.log(`  GitHub   https://github.com/${slug}/releases/tag/${tag}${incomplete ? "   (see the message above)" : ""}`);
   console.log("Next: npm run publish:registry (lists this version in the official MCP Registry)");
   if (incomplete) process.exitCode = 1;
 }

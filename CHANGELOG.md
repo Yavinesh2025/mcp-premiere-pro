@@ -16,12 +16,18 @@ Packaging release. The 456 tools are the same ones that were tested live for 1.0
 - Listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.Yavinesh2025%2Fmcp-premiere-pro)
   as `io.github.Yavinesh2025/mcp-premiere-pro` (`server.json`, `mcpName` in `package.json`).
 - `npm run publish:npm` and `npm run publish:registry`: release scripts that require a typed
-  confirmation and refuse to run unless the full CI passed for the exact commit on GitHub.
+  confirmation and refuse to run unless the full CI passed for the exact commit on GitHub's default
+  branch. `publish:npm` also creates the GitHub release, with the same tarball npm serves attached.
 
 ### Changed
 
 - README: install from npm, setup for Claude Code, Codex CLI, Claude Desktop and Cursor, and the
   number of tools in each toolset.
+
+### Fixed
+
+- `npm run deploy` pushes to the branch that the local branch tracks on GitHub (for example
+  `main`); before, it created a branch with the local name.
 
 ## [1.0.0] - 2026-12-02
 
